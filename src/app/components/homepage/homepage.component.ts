@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, OnInit, signal } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatDialog } from '@angular/material/dialog';
 import { Router, RouterLink } from '@angular/router';
@@ -6,6 +6,7 @@ import { LobbyPartieComponent } from './lobby-partie.component/lobby-partie.comp
 import { PartieStore } from '../../stores/partie.store';
 import { tap } from 'rxjs';
 import { EquipeStore } from '../../stores/equipe.store';
+import { HealthStore } from '../../stores/health.store';
 
 @Component({
   selector: 'app-homepage.component',
@@ -13,14 +14,27 @@ import { EquipeStore } from '../../stores/equipe.store';
   templateUrl: './homepage.component.html',
   styleUrl: './homepage.component.scss',
 })
-export class HomepageComponent {
+export class HomepageComponent implements OnInit {
   lobbyPartieDialog = inject(MatDialog);
+
+  backendAwake = signal<boolean>(false);
 
   constructor(
     private partieStore: PartieStore,
     private equipeStore: EquipeStore,
+    private healthStore: HealthStore,
     private router: Router,
   ) {}
+
+  ngOnInit(): void {
+    this.healthStore.backendAwake$
+      .pipe(
+        tap((isAwake) => {
+          this.backendAwake.set(isAwake);
+        }),
+      )
+      .subscribe();
+  }
 
   openLobby() {
     const dialogRef = this.lobbyPartieDialog.open(LobbyPartieComponent, {

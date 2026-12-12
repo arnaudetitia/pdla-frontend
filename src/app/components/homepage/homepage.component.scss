@@ -29,6 +29,11 @@
         background-color: yellow;
         border-color: rgb(128, 20, 83) !important;
       }
+
+      &[disabled],
+      &.disabled {
+        background-color: yellow;
+      }
     }
   }
 }
