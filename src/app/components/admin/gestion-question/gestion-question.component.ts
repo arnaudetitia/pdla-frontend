@@ -35,6 +35,9 @@ export class GestionQuestionComponent implements OnInit {
 
   displayedColumns = ['question', 'annee', 'image', 'musique', 'action'];
 
+  nbTotalQuestions = signal<number>(0);
+  nbTotalAffichee = signal<number>(0);
+
   nomExtraitEnEcoute = signal<string>('');
   extraitEnEcoute: HTMLAudioElement | null = null;
 
@@ -90,6 +93,8 @@ export class GestionQuestionComponent implements OnInit {
       .pipe(
         tap((questions) => {
           this.allQuestions().data = questions;
+          this.nbTotalQuestions.set(this.allQuestions().data.length);
+          this.nbTotalAffichee.set(this.allQuestions().data.length);
         }),
       )
       .subscribe();
@@ -205,5 +210,6 @@ export class GestionQuestionComponent implements OnInit {
         break;
     }
     this.allQuestions().filter = JSON.stringify(this.filtre());
+    this.nbTotalAffichee.set(this.allQuestions().filteredData.length);
   }
 }
